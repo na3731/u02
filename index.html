@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>충남대 주변 헬스장 가격 정보</title>
+<style>
+    body {
+        font-family: "Noto Sans KR", sans-serif;
+        margin: 0;
+        background-color: #F5F5F3;
+        color: #333;
+    }
+
+    header {
+        text-align: center;
+        padding: 40px 20px;
+        background-color: #E6E4DF;
+        border-bottom: 2px solid #D4D1CB;
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+
+    .tabs {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .tab-btn {
+        padding: 10px 20px;
+        border: none;
+        background-color: #CFCBC4;
+        cursor: pointer;
+        border-radius: 10px;
+        font-size: 1rem;
+    }
+
+    .tab-btn.active {
+        background-color: #A7A39B;
+        color: white;
+        font-weight: bold;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 40px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .shop {
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #E0DED9;
+    }
+
+    .shop h2 { margin-bottom: 8px; }
+
+    .region {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 10px;
+    }
+</style>
+</head>
+<body>
+<header>
+    <h1>충남대 주변 헬스장 가격 정보</h1>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('all')">전체</button>
+        <button class="tab-btn" onclick="showTab('정문')">정문</button>
+        <button class="tab-btn" onclick="showTab('서문')">서문</button>
+        <button class="tab-btn" onclick="showTab('죽동')">죽동</button>
+        <button class="tab-btn" onclick="showTab('쪽문')">쪽문</button>
+    </div>
+</header>
+
+<div class="container" id="content"></div>
+
+<script>
+const gyms = [
+    {
+        name: "숨 트레이닝 센터",
+        region: "정문",
+        info: `일일권 : X<br>
+               기간권 (10명 한정)<br>
+               1개월 : 220,000 / 3개월 : 500,000 / 6개월 : 800,000<br>
+               PT 10회 : 880,000<br>
+               충대제휴 : X`
+    },
+    {
+        name: "투모어 휘트니스 봉명7호점",
+        region: "정문",
+        info: `일일권 : 20,000<br>
+               1개월 : 120,000 / 3개월 : 220,000 / 6개월 : 340,000<br>
+               PT 10회 : 트레이너 별 상이<br>
+               충대제휴 : 3개월 180,000 / 6개월 340,000`
+    },
+    {
+        name: "팀터틀랫 유성봉명점",
+        region: "정문",
+        info: `일일권 : 15,000<br>
+               1개월 : 130,000 / 3개월 : 200,000 +1개월 / 6개월 : 270,000 +1개월<br>
+               PT 10회 : 550,000 + 2개월권(제휴가)<br>
+               충대제휴 : 1개월 120,000 / 3개월 160,000 / 6개월 250,000`
+    },
+    {
+        name: "머스트핏 봉명점",
+        region: "정문",
+        info: `일일권 : 150,000<br>
+               1개월 : 110,000 / 3개월 : 239,000 +1개월 / 6개월 : 339,000<br>
+               PT 10회 : 500,000<br>
+               충대제휴 n+n : 1+1개월 122,000 / 2+2개월 178,000 / 4+4개월 339,000`
+    },
+    {
+        name: "스포원 휘트니스",
+        region: "서문",
+        info: `일일권 : 현금 15,000 / 카드 20,000<br>
+               기간권 : 3개월 160,000 / 6개월 250,000<br>
+               PT 10회 : 400,000<br>
+               충대제휴 : X`
+    },
+    {
+        name: "파프리카짐 죽동점",
+        region: "죽동",
+        info: `일일권 : 10,000<br>
+               1개월 100,000 / 4개월 230,000 / 12개월 420,000<br>
+               PT 10회 : 400,000<br>
+               학생 PT : PT10회 + 2개월권 = 550,000`
+    },
+    {
+        name: "JP 트레이닝 센터",
+        region: "죽동",
+        info: `일일권 : 20,000<br>
+               1개월 90,000<br>
+               PT 10회 : 600,000 (학생 500,000 +1회)`
+    },
+    {
+        name: "마음다짐",
+        region: "죽동",
+        info: `일일권 : 25,000<br>
+               3개월 : 165,000<br>
+               PT 10회 : 600,000<br>
+               추가혜택 : PT 기간 회원권+락커 무료 + 종료 후 3개월 무료`
+    },
+    {
+        name: "플랜에이 피트니스",
+        region: "쪽문",
+        info: `일일권 : 16,000<br>
+               1개월 110,000 / 3개월 198,000 / 6개월 330,000<br>
+               PT 10회 660,000`
+    },
+    {
+        name: "DS 휘트니스 센터",
+        region: "쪽문",
+        info: `일일권 : 20,000<br>
+               1개월 80,000 / 4개월 200,000 / 7개월 300,000<br>
+               PT 없음`
+    },
+    {
+        name: "더 바디짐",
+        region: "쪽문",
+        info: `일일권 : 10,000<br>
+               1개월 50,000 / 3개월 99,000 / 6개월 180,000<br>
+               PT 10회 200,000`
+    }
+];
+
+function showTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const content = document.getElementById('content');
+    content.innerHTML = '';
+
+    gyms
+        .filter(g => tab === 'all' || g.region === tab)
+        .forEach(g => {
+            content.innerHTML += `
+                <div class="shop">
+                    <h2>${g.name}</h2>
+                    <div class="region">📍 ${g.region}</div>
+                    <div>${g.info}</div>
+                </div>
+            `;
+        });
+}
+
+showTab('all');
+</script>
+</body>
+</html>
